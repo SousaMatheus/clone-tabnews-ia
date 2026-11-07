@@ -1,0 +1,46 @@
+# Diretrizes para Agentes de IA
+
+Este documento reúne orientações duradouras, padrões e o contexto fundamental do projeto para guiar qualquer agente de IA ou nova sessão de desenvolvimento.
+
+---
+
+## 1. Visão Geral do Projeto
+
+* **Nome**: `clone-tabnews-ia`
+* **Objetivo**: Implementação do clone do [TabNews](https://tabnews.com.br) fundamentado nas práticas e arquitetura ensinadas no **curso.dev**, desenvolvido com o auxílio de agentes de inteligência artificial.
+* **Idioma da Aplicação / Documentação**: Português (`pt-BR`).
+
+---
+
+## 2. Tecnologias Principais
+
+* **Ambiente**: Node.js
+* **Framework**: [Next.js](https://nextjs.org/) utilizando **App Router** (`app/`)
+* **Biblioteca de Interface**: React
+* **Estilização**: CSS modular / nativo
+* **Gerenciador de Pacotes**: npm
+
+---
+
+## 3. Comandos Essenciais
+
+* `npm run dev`: Inicia o servidor de desenvolvimento local.
+* `npm run build`: Executa o build de produção da aplicação.
+* `npm run start`: Inicia a aplicação em modo de produção a partir do build gerado.
+
+---
+
+## 4. Convenções e Padrões de Desenvolvimento
+
+1. **Estrutura de Rotas e Páginas**:
+   * Siga o padrão do App Router do Next.js dentro do diretório `app/` (`page.js`, `layout.js`, `route.js`, etc.).
+   * Separe responsabilidades de forma clara entre componentes de interface (UI) e regras de negócio / infraestrutura.
+
+2. **Padrão de Commits**:
+   * Utilize Conventional Commits (ex.: `feat:`, `fix:`, `docs:`, `chore:`, `refactor:`).
+   * Mensagens preferencialmente em português ou inglês de forma consistente.
+
+3. **Diretrizes para Agentes**:
+   * **Validação**: Sempre valide se a aplicação compila sem erros executando `npm run build` ou comandos equivalentes antes de concluir tarefas críticas.
+   * **Preservação de Contexto**: Mantenha e respeite as convenções já estabelecidas no código existente.
+   * **Simplicidade**: Adote soluções incrementais e com o menor número de dependências externas desnecessárias.
