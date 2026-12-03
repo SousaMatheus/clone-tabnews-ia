@@ -1,8 +1,9 @@
 import './globals.css';
 
 export const metadata = {
-  title: 'Ampulheta - Falta X tempo para eu chegar',
-  description: 'Contador regressivo com ampulheta ilustrada',
+  title: 'Em construção · TabNews',
+  description:
+    'Estamos nesse exato momento reconstruindo o tabnews, um lugar na internet para quem trabalha com tecnologia e precisa consumir conteúdo com valor concreto',
 };
 
 export default function RootLayout({ children }) {
