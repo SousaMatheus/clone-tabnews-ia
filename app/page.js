@@ -82,7 +82,9 @@ export default function HomePage() {
 
         {/* Frase solicitada */}
         <p className="statement">
-          Estamos nesse exato momento reconstruindo o tabnews, um lugar na internet para quem trabalha com tecnologia e precisa consumir conteúdo com valor concreto
+          Estamos nesse exato momento reconstruindo o tabnews, um lugar na
+          internet para quem trabalha com tecnologia e precisa consumir conteúdo
+          com valor concreto
         </p>
 
         {/* Estatística em tempo real da API pública */}
@@ -109,9 +111,7 @@ export default function HomePage() {
             </Suspense>
           </div>
 
-          <div className="counter-label">
-            conteúdos publicados no TabNews
-          </div>
+          <div className="counter-label">conteúdos publicados no TabNews</div>
 
           <div className="counter-footnote">
             Lido a cada acesso direto do cabeçalho{' '}
