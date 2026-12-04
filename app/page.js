@@ -1,26 +1,50 @@
+import { Suspense } from 'react';
 import ConfettiEffect from './confetti';
 
 export const dynamic = 'force-dynamic';
-export const revalidate = 0;
+
+const TABNEWS_CONTENTS_URL =
+  'https://www.tabnews.com.br/api/v1/contents?strategy=new&per_page=1';
+
+const numberFormatter = new Intl.NumberFormat('pt-BR');
+
+const externalLinkIcon = (
+  <svg
+    className="external-icon"
+    xmlns="http://www.w3.org/2000/svg"
+    viewBox="0 0 20 20"
+    fill="currentColor"
+    width="18"
+    height="18"
+    aria-hidden="true"
+  >
+    <path
+      fillRule="evenodd"
+      d="M5.22 14.78a.75.75 0 001.06 0l7.22-7.22v5.69a.75.75 0 001.5 0v-7.5a.75.75 0 00-.75-.75h-7.5a.75.75 0 000 1.5h5.69l-7.22 7.22a.75.75 0 000 1.06z"
+      clipRule="evenodd"
+    />
+  </svg>
+);
 
 async function getTabNewsContentsTotal() {
   try {
-    const response = await fetch(
-      'https://www.tabnews.com.br/api/v1/contents?strategy=new&per_page=1',
-      {
-        cache: 'no-store',
-        headers: {
-          Accept: 'application/json',
-        },
-      }
-    );
+    const response = await fetch(TABNEWS_CONTENTS_URL, {
+      cache: 'no-store',
+      signal: AbortSignal.timeout(5000),
+      headers: {
+        Accept: 'application/json',
+      },
+    });
+
+    const totalRowsHeader = response.headers.get('x-pagination-total-rows');
+    // Libera o stream do corpo imediatamente, pois apenas o cabeçalho é usado
+    await response.body?.cancel().catch(() => {});
 
     if (!response.ok) {
       console.error(`Erro ao consultar API do TabNews: ${response.status}`);
       return null;
     }
 
-    const totalRowsHeader = response.headers.get('x-pagination-total-rows');
     if (totalRowsHeader) {
       const parsed = parseInt(totalRowsHeader, 10);
       return Number.isNaN(parsed) ? null : parsed;
@@ -33,16 +57,17 @@ async function getTabNewsContentsTotal() {
   }
 }
 
-export default async function HomePage() {
+async function TabNewsCounterValue() {
   const totalContents = await getTabNewsContentsTotal();
-  const formattedTotal =
-    totalContents !== null
-      ? new Intl.NumberFormat('pt-BR').format(totalContents)
-      : null;
+  return totalContents !== null
+    ? numberFormatter.format(totalContents)
+    : 'Indisponível';
+}
 
+export default function HomePage() {
   return (
     <main className="main-wrapper">
-      {/* Disparo de confetes na montagem da página */}
+      {/* Disparo de confetes após hidratação */}
       <ConfettiEffect />
 
       <section className="card">
@@ -70,7 +95,18 @@ export default async function HomePage() {
           </div>
 
           <div className="counter-value">
-            {formattedTotal !== null ? formattedTotal : 'Indisponível'}
+            <Suspense
+              fallback={
+                <span
+                  className="counter-placeholder"
+                  aria-label="Carregando total de conteúdos"
+                >
+                  ---
+                </span>
+              }
+            >
+              <TabNewsCounterValue />
+            </Suspense>
           </div>
 
           <div className="counter-label">
@@ -92,21 +128,7 @@ export default async function HomePage() {
             className="primary-link"
           >
             <span>Acessar o TabNews oficial</span>
-            <svg
-              className="external-icon"
-              xmlns="http://www.w3.org/2000/svg"
-              viewBox="0 0 20 20"
-              fill="currentColor"
-              width="18"
-              height="18"
-              aria-hidden="true"
-            >
-              <path
-                fillRule="evenodd"
-                d="M5.22 14.78a.75.75 0 001.06 0l7.22-7.22v5.69a.75.75 0 001.5 0v-7.5a.75.75 0 00-.75-.75h-7.5a.75.75 0 000 1.5h5.69l-7.22 7.22a.75.75 0 000 1.06z"
-                clipRule="evenodd"
-              />
-            </svg>
+            {externalLinkIcon}
           </a>
         </div>
       </section>

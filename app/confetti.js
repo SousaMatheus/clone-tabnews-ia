@@ -1,63 +1,134 @@
 'use client';
 
-import { useState, useEffect } from 'react';
-import Confetti from 'react-confetti';
+import { useState, useEffect, useRef, useCallback } from 'react';
+import dynamic from 'next/dynamic';
+
+const Confetti = dynamic(() => import('react-confetti'), {
+  ssr: false,
+});
+
+const CONFETTI_DURATION_MS = 4500;
 
 export default function ConfettiEffect() {
   const [dimensions, setDimensions] = useState({ width: 0, height: 0 });
-  const [isClient, setIsClient] = useState(false);
+  const [isActive, setIsActive] = useState(false);
   const [recycle, setRecycle] = useState(true);
-  const [confettiKey, setConfettiKey] = useState(0);
+
+  const stopTimerRef = useRef(null);
+  const recycleRef = useRef(true);
+  const hasStartedRef = useRef(false);
+
+  const launchConfetti = useCallback(() => {
+    hasStartedRef.current = true;
+    const width = window.innerWidth;
+    const height = window.innerHeight;
+
+    setDimensions((prev) =>
+      prev.width === width && prev.height === height ? prev : { width, height }
+    );
+
+    recycleRef.current = true;
+    setRecycle(true);
+    setIsActive(true);
+
+    if (stopTimerRef.current) {
+      clearTimeout(stopTimerRef.current);
+    }
+
+    // Interrompe emissão após 4,5s para que as partículas existentes caiam naturalmente
+    stopTimerRef.current = setTimeout(() => {
+      recycleRef.current = false;
+      setRecycle(false);
+    }, CONFETTI_DURATION_MS);
+  }, []);
 
   useEffect(() => {
-    setIsClient(true);
-    setDimensions({
-      width: window.innerWidth,
-      height: window.innerHeight,
-    });
+    const prefersReducedMotion =
+      typeof window.matchMedia === 'function' &&
+      window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+    if (prefersReducedMotion) {
+      return () => {
+        if (stopTimerRef.current) clearTimeout(stopTimerRef.current);
+      };
+    }
+
+    // Adia o download e execução do canvas de confete para após a hidratação/primeira pintura
+    let cancelled = false;
+    let idleHandle;
+    const start = () => {
+      if (!cancelled && !hasStartedRef.current) launchConfetti();
+    };
+
+    if (typeof window.requestIdleCallback === 'function') {
+      idleHandle = window.requestIdleCallback(start, { timeout: 600 });
+    } else {
+      idleHandle = window.requestAnimationFrame(start);
+    }
+
+    return () => {
+      cancelled = true;
+      if (typeof window.cancelIdleCallback === 'function') {
+        window.cancelIdleCallback(idleHandle);
+      } else {
+        window.cancelAnimationFrame(idleHandle);
+      }
+      if (stopTimerRef.current) {
+        clearTimeout(stopTimerRef.current);
+      }
+    };
+  }, [launchConfetti]);
+
+  useEffect(() => {
+    if (!isActive) return;
+
+    let rafId = 0;
 
     const handleResize = () => {
-      setDimensions({
-        width: window.innerWidth,
-        height: window.innerHeight,
+      if (rafId) return;
+      rafId = window.requestAnimationFrame(() => {
+        rafId = 0;
+        const width = window.innerWidth;
+        const height = window.innerHeight;
+        setDimensions((prev) =>
+          prev.width === width && prev.height === height
+            ? prev
+            : { width, height }
+        );
       });
     };
 
-    window.addEventListener('resize', handleResize);
-
-    // Stop creating new particles after 4.5 seconds so they fall gracefully
-    const timer = setTimeout(() => {
-      setRecycle(false);
-    }, 4500);
+    window.addEventListener('resize', handleResize, { passive: true });
 
     return () => {
       window.removeEventListener('resize', handleResize);
-      clearTimeout(timer);
+      if (rafId) window.cancelAnimationFrame(rafId);
     };
-  }, [confettiKey]);
+  }, [isActive]);
 
-  const triggerAgain = () => {
-    setRecycle(true);
-    setConfettiKey((prev) => prev + 1);
-  };
+  const handleConfettiComplete = useCallback(() => {
+    if (!recycleRef.current) {
+      setIsActive(false);
+    }
+  }, []);
 
   return (
     <>
-      {isClient && dimensions.width > 0 && (
-        <div style={{ position: 'fixed', inset: 0, pointerEvents: 'none', zIndex: 9999 }}>
+      {isActive && dimensions.width > 0 ? (
+        <div className="confetti-overlay" aria-hidden="true">
           <Confetti
-            key={confettiKey}
             width={dimensions.width}
             height={dimensions.height}
             recycle={recycle}
             numberOfPieces={350}
             gravity={0.22}
+            onConfettiComplete={handleConfettiComplete}
           />
         </div>
-      )}
+      ) : null}
       <button
         type="button"
-        onClick={triggerAgain}
+        onClick={launchConfetti}
         className="confetti-btn"
         title="Disparar confete novamente"
       >
