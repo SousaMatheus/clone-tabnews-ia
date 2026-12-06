@@ -39,6 +39,9 @@ Este documento reúne orientações duradouras, padrões e o contexto fundamenta
 2. **Padrão de Commits**:
    - Utilize Conventional Commits (ex.: `feat:`, `fix:`, `docs:`, `chore:`, `refactor:`).
    - Mensagens preferencialmente em português ou inglês de forma consistente.
+   - Ao realizar commits com auxílio de IA, inclua o trailer `Co-authored-by` ao final da mensagem (após uma linha em branco), conforme o agente/modelo utilizado:
+     - **Antigravity (Google)**: `Co-authored-by: Antigravity <noreply@google.com>`
+     - **Anthropic (Claude)**: `Co-authored-by: Claude <noreply@anthropic.com>`
 
 3. **Diretrizes para Agentes**:
    - **Validação**: Sempre valide se a aplicação compila sem erros executando `npm run build` ou comandos equivalentes antes de concluir tarefas críticas.
