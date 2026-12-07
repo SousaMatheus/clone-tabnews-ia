@@ -1,0 +1,114 @@
+import { spawn } from 'node:child_process';
+import net from 'node:net';
+import path from 'node:path';
+
+const HOST = '127.0.0.1';
+const SERVER_START_TIMEOUT_MS = 30_000;
+const SERVER_STOP_TIMEOUT_MS = 5_000;
+
+function getAvailablePort() {
+  return new Promise((resolve, reject) => {
+    const server = net.createServer();
+    server.unref();
+    server.on('error', reject);
+    server.listen(0, HOST, () => {
+      const address = server.address();
+      const port = typeof address === 'object' && address ? address.port : null;
+      server.close((err) => {
+        if (err) {
+          reject(err);
+        } else if (!port) {
+          reject(new Error('Não foi possível obter uma porta livre.'));
+        } else {
+          resolve(port);
+        }
+      });
+    });
+  });
+}
+
+async function waitForServer(url, childProcess, stderrLines) {
+  const deadline = Date.now() + SERVER_START_TIMEOUT_MS;
+
+  while (Date.now() < deadline) {
+    if (childProcess.exitCode !== null) {
+      throw new Error(
+        `Servidor Next.js encerrou inesperadamente (código ${childProcess.exitCode}).\n${stderrLines.join('')}`
+      );
+    }
+
+    try {
+      const response = await fetch(url, {
+        signal: AbortSignal.timeout(2_000),
+      });
+      await response.body?.cancel().catch(() => {});
+      return;
+    } catch {
+      await new Promise((resolve) => setTimeout(resolve, 250));
+    }
+  }
+
+  throw new Error(
+    `Tempo esgotado aguardando o servidor Next.js em ${url}.\n${stderrLines.join('')}`
+  );
+}
+
+function stopServer(childProcess) {
+  if (!childProcess || childProcess.exitCode !== null || childProcess.killed) {
+    return Promise.resolve();
+  }
+
+  return new Promise((resolve) => {
+    const forceKillTimer = setTimeout(() => {
+      if (childProcess.exitCode === null) {
+        childProcess.kill('SIGKILL');
+      }
+    }, SERVER_STOP_TIMEOUT_MS);
+
+    childProcess.once('exit', () => {
+      clearTimeout(forceKillTimer);
+      resolve();
+    });
+
+    childProcess.kill('SIGTERM');
+  });
+}
+
+export async function setup({ provide }) {
+  const port = await getAvailablePort();
+  const baseUrl = `http://${HOST}:${port}`;
+  const nextBin = path.resolve(
+    process.cwd(),
+    'node_modules/next/dist/bin/next'
+  );
+
+  const stderrLines = [];
+  const serverProcess = spawn(
+    process.execPath,
+    [nextBin, 'start', '-H', HOST, '-p', String(port)],
+    {
+      env: {
+        ...process.env,
+        NODE_ENV: 'production',
+      },
+      stdio: ['ignore', 'pipe', 'pipe'],
+    }
+  );
+
+  serverProcess.stderr?.on('data', (chunk) => {
+    stderrLines.push(chunk.toString());
+  });
+
+  try {
+    await waitForServer(baseUrl, serverProcess, stderrLines);
+  } catch (error) {
+    await stopServer(serverProcess);
+    throw error;
+  }
+
+  provide('baseUrl', baseUrl);
+
+  return async () => {
+    await stopServer(serverProcess);
+  };
+}
