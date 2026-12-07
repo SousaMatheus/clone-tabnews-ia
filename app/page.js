@@ -74,11 +74,11 @@ export default function HomePage() {
         {/* Badge de status */}
         <div className="status-pill">
           <span className="status-ping" />
-          <span className="status-text">🚧 Página alterada para teste</span>
+          <span className="status-text">🚧 Em construção</span>
         </div>
 
         {/* Título */}
-        <h1 className="title">Página alterada para teste</h1>
+        <h1 className="title">Em construção</h1>
 
         {/* Frase solicitada */}
         <p className="statement">
