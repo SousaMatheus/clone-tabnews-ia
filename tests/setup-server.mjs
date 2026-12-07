@@ -27,13 +27,21 @@ function getAvailablePort() {
   });
 }
 
+function hasProcessExited(childProcess) {
+  return childProcess.exitCode !== null || childProcess.signalCode !== null;
+}
+
 async function waitForServer(url, childProcess, stderrLines) {
   const deadline = Date.now() + SERVER_START_TIMEOUT_MS;
 
   while (Date.now() < deadline) {
-    if (childProcess.exitCode !== null) {
+    if (hasProcessExited(childProcess)) {
+      const reason =
+        childProcess.exitCode !== null
+          ? `código ${childProcess.exitCode}`
+          : `sinal ${childProcess.signalCode}`;
       throw new Error(
-        `Servidor Next.js encerrou inesperadamente (código ${childProcess.exitCode}).\n${stderrLines.join('')}`
+        `Servidor Next.js encerrou inesperadamente (${reason}).\n${stderrLines.join('')}`
       );
     }
 
@@ -54,13 +62,13 @@ async function waitForServer(url, childProcess, stderrLines) {
 }
 
 function stopServer(childProcess) {
-  if (!childProcess || childProcess.exitCode !== null || childProcess.killed) {
+  if (!childProcess || hasProcessExited(childProcess) || childProcess.killed) {
     return Promise.resolve();
   }
 
   return new Promise((resolve) => {
     const forceKillTimer = setTimeout(() => {
-      if (childProcess.exitCode === null) {
+      if (!hasProcessExited(childProcess)) {
         childProcess.kill('SIGKILL');
       }
     }, SERVER_STOP_TIMEOUT_MS);
