@@ -1,6 +1,37 @@
 import { spawn } from 'node:child_process';
+import fs from 'node:fs';
 import net from 'node:net';
 import path from 'node:path';
+
+function loadDevelopmentEnv() {
+  const envPath = path.resolve(process.cwd(), '.env.development');
+  if (!fs.existsSync(envPath)) {
+    return {};
+  }
+
+  const envVars = {};
+  const content = fs.readFileSync(envPath, 'utf8');
+
+  for (const line of content.split(/\r?\n/)) {
+    const trimmed = line.trim();
+    if (!trimmed || trimmed.startsWith('#')) {
+      continue;
+    }
+
+    const separatorIndex = trimmed.indexOf('=');
+    if (separatorIndex === -1) {
+      continue;
+    }
+
+    const key = trimmed.slice(0, separatorIndex).trim();
+    const value = trimmed.slice(separatorIndex + 1).trim();
+    if (key) {
+      envVars[key] = value;
+    }
+  }
+
+  return envVars;
+}
 
 const HOST = '127.0.0.1';
 const SERVER_START_TIMEOUT_MS = 30_000;
@@ -96,6 +127,7 @@ export async function setup({ provide }) {
     [nextBin, 'start', '-H', HOST, '-p', String(port)],
     {
       env: {
+        ...loadDevelopmentEnv(),
         ...process.env,
         NODE_ENV: 'production',
       },
