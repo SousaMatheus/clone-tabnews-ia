@@ -16,14 +16,22 @@ async function query(queryObject) {
 }
 
 async function getNewClient() {
-  const client = new Client({
-    host: process.env.POSTGRES_HOST,
-    port: Number(process.env.POSTGRES_PORT),
-    user: process.env.POSTGRES_USER,
-    database: process.env.POSTGRES_DB,
-    password: process.env.POSTGRES_PASSWORD,
-    ssl: getSSLValues(),
-  });
+  const ssl = getSSLValues();
+  const clientConfig = process.env.DATABASE_URL
+    ? {
+        connectionString: process.env.DATABASE_URL,
+        ssl,
+      }
+    : {
+        host: process.env.POSTGRES_HOST,
+        port: Number(process.env.POSTGRES_PORT),
+        user: process.env.POSTGRES_USER,
+        database: process.env.POSTGRES_DB,
+        password: process.env.POSTGRES_PASSWORD,
+        ssl,
+      };
+
+  const client = new Client(clientConfig);
 
   await client.connect();
   return client;
@@ -36,7 +44,15 @@ function getSSLValues() {
     };
   }
 
-  return process.env.POSTGRES_SSL === 'true';
+  if (process.env.POSTGRES_SSL === 'true') {
+    return true;
+  }
+
+  if (process.env.POSTGRES_SSL === 'false') {
+    return false;
+  }
+
+  return Boolean(process.env.DATABASE_URL);
 }
 
 const database = {
