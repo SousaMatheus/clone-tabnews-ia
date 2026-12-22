@@ -44,6 +44,7 @@ Este documento reúne orientações duradouras, padrões e o contexto fundamenta
      - **Anthropic (Claude)**: `Co-authored-by: Claude <noreply@anthropic.com>`
 
 3. **Diretrizes para Agentes**:
+   - **Testes E2E obrigatórios para rotas**: Toda rota (página ou endpoint de API) deve possuir um teste E2E que acesse o servidor e o banco de dados reais (sem mocks de servidor ou banco).
    - **Validação**: Sempre valide se a aplicação compila sem erros executando `npm run build` ou comandos equivalentes antes de concluir tarefas críticas.
    - **Preservação de Contexto**: Mantenha e respeite as convenções já estabelecidas no código existente.
    - **Simplicidade**: Adote soluções incrementais e com o menor número de dependências externas desnecessárias.
