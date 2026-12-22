@@ -15,20 +15,28 @@ async function query(queryObject) {
   }
 }
 
+const CONNECTION_TIMEOUT_MS = 10_000;
+const QUERY_TIMEOUT_MS = 10_000;
+
 async function getNewClient() {
   const ssl = getSSLValues();
+  const baseConfig = {
+    ssl,
+    connectionTimeoutMillis: CONNECTION_TIMEOUT_MS,
+    query_timeout: QUERY_TIMEOUT_MS,
+  };
   const clientConfig = process.env.DATABASE_URL
     ? {
+        ...baseConfig,
         connectionString: process.env.DATABASE_URL,
-        ssl,
       }
     : {
+        ...baseConfig,
         host: process.env.POSTGRES_HOST,
         port: Number(process.env.POSTGRES_PORT),
         user: process.env.POSTGRES_USER,
         database: process.env.POSTGRES_DB,
         password: process.env.POSTGRES_PASSWORD,
-        ssl,
       };
 
   const client = new Client(clientConfig);
