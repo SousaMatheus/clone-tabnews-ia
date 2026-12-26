@@ -43,7 +43,13 @@ Este documento reúne orientações duradouras, padrões e o contexto fundamenta
      - **Antigravity (Google)**: `Co-authored-by: Antigravity <noreply@google.com>`
      - **Anthropic (Claude)**: `Co-authored-by: Claude <noreply@anthropic.com>`
 
-3. **Diretrizes para Agentes**:
+3. **Fluxo de Branches (GitHub Flow)**:
+   - Siga sempre o **GitHub Flow**: nunca faça alterações diretas na branch `main`.
+   - Antes de iniciar uma nova tarefa, atualize a `main` local (`git checkout main && git pull origin main`) e crie uma nova branch descritiva a partir dela (ex.: `feat/...`, `fix/...`, `docs/...`, `chore/...`).
+   - Ao concluir o trabalho, abra um Pull Request (PR) contra a `main`.
+   - Após o merge do PR, atualize a `main` local e **apague a branch tanto localmente quanto remotamente**.
+
+4. **Diretrizes para Agentes**:
    - **Testes E2E obrigatórios para rotas**: Toda rota (página ou endpoint de API) deve possuir um teste E2E que acesse o servidor e o banco de dados reais (sem mocks de servidor ou banco).
    - **Validação**: Sempre valide se a aplicação compila sem erros executando `npm run build` ou comandos equivalentes antes de concluir tarefas críticas.
    - **Preservação de Contexto**: Mantenha e respeite as convenções já estabelecidas no código existente.
