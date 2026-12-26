@@ -5,5 +5,8 @@ export default defineConfig({
     environment: 'node',
     globalSetup: ['./tests/setup-server.mjs'],
     testTimeout: 15000,
+    expect: {
+      requireAssertions: true,
+    },
   },
 });
