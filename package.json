@@ -2,6 +2,9 @@
   "name": "clone-tabnews-ia",
   "version": "1.0.0",
   "description": "Implementação do https://tabnews.com.br para o curso.dev utilizando agentes de IA",
+  "engines": {
+    "node": "26"
+  },
   "scripts": {
     "dev": "next dev",
     "build": "next build",
